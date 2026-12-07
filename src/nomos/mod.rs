@@ -1,4 +1,7 @@
-use std::{collections::{BTreeMap, HashMap}, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashMap},
+    path::PathBuf,
+};
 
 use mawu::read::json;
 use nemesis::{NemesisError, NemesisResultExt};
@@ -617,18 +620,21 @@ fn validate_dependencies(all_project_tasks: &BTreeMap<String, Tasks>) -> NomosRe
         if task.status == TaskStatus::Done {
             for dependency in task.dependencies.iter() {
                 let dep_project = dependency.project.as_ref().unwrap_or(&task.project);
-                let matched_task = flat_tasks.keys().find(|key| {
-                    if let Some((first, _)) = key.split_once(':') {
-                        if first == dep_project {
-                            if let Some(last) = key.rsplit(':').next() {
-                                if last == dependency.title {
-                                    return true;
+                let matched_task = flat_tasks
+                    .keys()
+                    .find(|key| {
+                        if let Some((first, _)) = key.split_once(':') {
+                            if first == dep_project {
+                                if let Some(last) = key.rsplit(':').next() {
+                                    if last == dependency.title {
+                                        return true;
+                                    }
                                 }
                             }
                         }
-                    }
-                    false
-                }).and_then(|key| flat_tasks.get(key));
+                        false
+                    })
+                    .and_then(|key| flat_tasks.get(key));
 
                 if let Some(dep_task) = matched_task {
                     if dep_task.status != TaskStatus::Done {
@@ -651,7 +657,10 @@ fn validate_dependencies(all_project_tasks: &BTreeMap<String, Tasks>) -> NomosRe
                         )),
                     )
                     .add_ctx(format!("Task: {current_id}"))
-                    .add_ctx(format!("Line: {} in file: {:?}", task.file_data.line, task.file_data.path)));
+                    .add_ctx(format!(
+                        "Line: {} in file: {:?}",
+                        task.file_data.line, task.file_data.path
+                    )));
                 }
             }
         }

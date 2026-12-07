@@ -268,7 +268,7 @@ impl LspServer {
                     let mut result = Object::new();
                     result.insert("uri", XffValue::from(prev_uri));
                     result.insert("diagnostics", XffValue::from(Vec::<XffValue>::new()));
-                    
+
                     let clear_notif = Notification {
                         method: "textDocument/publishDiagnostics".to_string(),
                         params: Some(XffValue::from(result)),
@@ -286,7 +286,9 @@ impl LspServer {
                         }
                         Err(err) => {
                             self.nomos = None;
-                            if let Some((file, diag)) = capabilities::parse_workspace_error_to_diagnostic(&err) {
+                            if let Some((file, diag)) =
+                                capabilities::parse_workspace_error_to_diagnostic(&err)
+                            {
                                 self.last_error_file = Some(file);
                                 let diag_notif = Notification {
                                     method: "textDocument/publishDiagnostics".to_string(),

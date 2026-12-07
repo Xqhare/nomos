@@ -26,18 +26,18 @@ pub fn startup() -> NomosResult<Startup> {
 }
 
 fn print_init_done(global_config_file: PathBuf) {
-    println!("");
+    println!();
     println!("Nomos successfully installed!");
-    println!("");
+    println!();
     println!("Config file: {global_config_file:?}");
-    println!("");
+    println!();
     println!("Please update your global config file with your project paths.");
-    println!("");
+    println!();
     println!(
         "Afterwards, run `nomos validate` to validate your config and project specific setups."
     );
     println!("Also available is `nomos next` and `nomos all` to show the next tasks to work on.");
-    println!("");
+    println!();
 }
 
 fn validate_config(
@@ -101,13 +101,13 @@ fn make_base_dir() -> NomosResult<PathBuf> {
     let areia = BaseDirs::new()?;
     let ext = "nomos";
     if areia.config_dir().exists() {
-        Ok(areia.config_dir().to_path_buf().join(ext))
+        Ok(areia.config_dir().clone().join(ext))
     } else {
-        let mut path = areia.data_dir().to_path_buf().join(ext);
+        let mut path = areia.data_dir().clone().join(ext);
         path.hide()?;
         // `.hide()` creates the directory (and modifies the path itself)
         if path.exists() {
-            Ok(areia.home_dir().to_path_buf().join(path))
+            Ok(areia.home_dir().clone().join(path))
         } else {
             Err(NemesisError::new(
                 "nomos::startup::make_base_dir",

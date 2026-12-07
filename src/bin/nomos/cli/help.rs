@@ -95,7 +95,8 @@ fn make_usage_cli(string: &mut String) {
     string.push_str(DOUBLE_LINEBREAK);
     string.push_str("Nomos will then parse each file and create a task for each task found.");
     string.push_str(DOUBLE_LINEBREAK);
-    string.push_str("An example project specific `nomos.json` containing all valid key-value pairs:");
+    string
+        .push_str("An example project specific `nomos.json` containing all valid key-value pairs:");
     string.push_str(LINEBREAK);
     string.push_str("{\n\t\"task_files\": [\n\t\t\"TODO.nomos\",\n\t\t\"docs/roadmap.nomos\"\n\t],\n\t\"version\": 1,\n\t\"default_prio_level\": 5\n}");
     string.push_str(PARAGRAPH);
@@ -115,7 +116,6 @@ fn make_version_resolution(string: &mut String) {
     string.push_str("4. Extension Inference: If no version is explicitly configured, files with a `.md` extension default to v0 rules, and files with a `.nomos` extension default to v1 rules.");
     string.push_str(PARAGRAPH);
 }
-
 
 fn make_further_information(string: &mut String) {
     string.push_str("Further Information:");
@@ -188,4 +188,3 @@ fn make_further_information(string: &mut String) {
     string.push_str(BREAK_INDENT);
     string.push_str("Parent tasks depend on their child subtasks. Child subtasks are sorted and scheduled before the parent task. A parent task cannot be marked done ('[x]') until all its child subtasks are resolved (either Done or Cut).");
 }
-

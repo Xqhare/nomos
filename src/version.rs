@@ -1,7 +1,7 @@
 #[allow(unused_imports)]
-use std::path::Path;
-#[allow(unused_imports)]
 use crate::error::NomosResult;
+#[allow(unused_imports)]
+use std::path::Path;
 
 /// Format version of a Nomos file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

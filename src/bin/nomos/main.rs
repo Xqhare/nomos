@@ -25,6 +25,6 @@ fn main() {
 }
 
 fn write_err_and_exit(msg: &str) {
-    eprintln!("{}", msg);
+    eprintln!("{msg}");
     std::process::exit(1);
 }

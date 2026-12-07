@@ -62,7 +62,7 @@ impl<'c> CliCommand<'c> for All {
                         "open" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::Open) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -73,7 +73,7 @@ impl<'c> CliCommand<'c> for All {
                         "in_progress" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::InProgress) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -84,7 +84,7 @@ impl<'c> CliCommand<'c> for All {
                         "done" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::Done) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -95,7 +95,7 @@ impl<'c> CliCommand<'c> for All {
                         "blocked" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::Blocked) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -106,7 +106,7 @@ impl<'c> CliCommand<'c> for All {
                         "deferred" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::Deferred) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -117,7 +117,7 @@ impl<'c> CliCommand<'c> for All {
                         "cut" => {
                             out = {
                                 match nomos.get_tasks_by_status(TaskStatus::Cut) {
-                                    Ok(tasks) => tasks.iter().map(|t| t.clone()).collect(),
+                                    Ok(tasks) => tasks.iter().cloned().collect(),
                                     Err(e) => {
                                         write_err_and_exit(&e.to_string());
                                         return;
@@ -133,9 +133,9 @@ impl<'c> CliCommand<'c> for All {
                         }
                     }
                 } else {
-                    out = nomos.get_tasks().iter().map(|t| t.clone()).collect();
+                    out = nomos.get_tasks().iter().cloned().collect();
                 }
-                debug_assert!(out.len() > 0); // From here on, only work from out
+                debug_assert!(!out.is_empty()); // From here on, only work from out
                 if let Some(project) = cli.get_flag_store("project") {
                     let project = project
                         .as_value()
@@ -146,10 +146,7 @@ impl<'c> CliCommand<'c> for All {
                         );
                         return;
                     }
-                    out = out
-                        .into_iter()
-                        .filter(|t| t.project == project[0].as_str())
-                        .collect();
+                    out.retain(|t| t.project == project[0].as_str());
                 }
 
                 if let Some(number) = cli.get_flag_store("number") {
@@ -171,14 +168,14 @@ impl<'c> CliCommand<'c> for All {
                 return;
             }
         }
-        if out.len() == 0 {
+        if out.is_empty() {
             println!("No tasks found");
             return;
         }
         for (i, task) in out.iter().enumerate() {
             println!("#{} - {}", i + 1, task.project);
-            println!("{:#}", task);
-            println!("");
+            println!("{task:#}");
+            println!();
         }
         println!("Found {} tasks matching your query", out.len());
     }

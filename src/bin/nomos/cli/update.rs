@@ -1,4 +1,7 @@
-use std::{path::{Path, PathBuf}, process::exit};
+use std::{
+    path::{Path, PathBuf},
+    process::exit,
+};
 
 use eshu::{CliCommand, CliFlag};
 use nomos::{prelude::*, version::FormatVersion};
@@ -39,7 +42,7 @@ impl<'c> CliCommand<'c> for Update {
     }
     fn execute(&self, _cli: &eshu::Cli<'c>) {
         match run_update(&self.global_config_file) {
-            Ok(_) => {
+            Ok(()) => {
                 println!("Nomos update pass successful!");
                 exit(0);
             }
@@ -76,42 +79,20 @@ fn convert_tasks_priorities(tasks: &mut Tasks) {
 
 fn detect_version(file_path: &Path, global_config: &mawu::XffValue) -> FormatVersion {
     // 1. In-File Metadata Override (Optional)
-    if let Ok(content) = std::fs::read_to_string(file_path) {
-        if let Some(v) = FormatVersion::detect_from_file_content(&content) {
-            return v;
-        }
+    if let Ok(content) = std::fs::read_to_string(file_path)
+        && let Some(v) = FormatVersion::detect_from_file_content(&content)
+    {
+        return v;
     }
 
     // 2. Project Configuration (nomos.json)
     if let Some(parent) = file_path.parent() {
         let nomos_json_path = parent.join("nomos.json");
-        if nomos_json_path.exists() {
-            if let Ok(file_val) = mawu::read::json(&nomos_json_path) {
-                if let Some(obj) = file_val.as_object() {
-                    if let Some(ver_val) = obj.get("version") {
-                        if let Some(num) = ver_val.as_number() {
-                            let val = num.into_usize().unwrap_or(0);
-                            if val == 0 {
-                                return FormatVersion::V0;
-                            } else if val == 1 {
-                                return FormatVersion::V1;
-                            }
-                        } else if let Some(s) = ver_val.as_string() {
-                            if s == "0" {
-                                return FormatVersion::V0;
-                            } else if s == "1" {
-                                return FormatVersion::V1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // 3. Global Configuration (config.json)
-    if let Some(obj) = global_config.as_object() {
-        if let Some(ver_val) = obj.get("version") {
+        if nomos_json_path.exists()
+            && let Ok(file_val) = mawu::read::json(&nomos_json_path)
+            && let Some(obj) = file_val.as_object()
+            && let Some(ver_val) = obj.get("version")
+        {
             if let Some(num) = ver_val.as_number() {
                 let val = num.into_usize().unwrap_or(0);
                 if val == 0 {
@@ -129,8 +110,28 @@ fn detect_version(file_path: &Path, global_config: &mawu::XffValue) -> FormatVer
         }
     }
 
+    // 3. Global Configuration (config.json)
+    if let Some(obj) = global_config.as_object()
+        && let Some(ver_val) = obj.get("version")
+    {
+        if let Some(num) = ver_val.as_number() {
+            let val = num.into_usize().unwrap_or(0);
+            if val == 0 {
+                return FormatVersion::V0;
+            } else if val == 1 {
+                return FormatVersion::V1;
+            }
+        } else if let Some(s) = ver_val.as_string() {
+            if s == "0" {
+                return FormatVersion::V0;
+            } else if s == "1" {
+                return FormatVersion::V1;
+            }
+        }
+    }
+
     // 4. Extension Inference
-    if file_path.extension().map_or(false, |ext| ext == "md") {
+    if file_path.extension().is_some_and(|ext| ext == "md") {
         FormatVersion::V0
     } else {
         FormatVersion::V1
@@ -168,7 +169,7 @@ fn run_update(global_config_file: &Path) -> Result<(), nemesis::NemesisError> {
                 std::fs::remove_file(file_path)
                     .map_err(|e| nemesis::NemesisError::new("nomos::cli::update::run_update", e))?;
 
-                println!("Migrated task file: {:?} -> {:?}", file_path, new_file_path);
+                println!("Migrated task file: {file_path:?} -> {new_file_path:?}");
                 all_migrated_files.push((file_path.clone(), new_file_path));
 
                 if let Some(parent) = file_path.parent() {
@@ -179,23 +180,20 @@ fn run_update(global_config_file: &Path) -> Result<(), nemesis::NemesisError> {
     }
 
     // Collect more project dirs from search bases
-    if let Some(obj) = global_config.as_object() {
-        if let Some(bases_val) = obj.get("search_bases") {
-            if let Some(arr) = bases_val.as_array() {
-                for v in arr.iter() {
-                    if let Some(s) = v.as_string() {
-                        let base_path = PathBuf::from(s);
-                        if base_path.exists() {
-                            if let Ok(entries) = base_path.read_dir() {
-                                for entry in entries {
-                                    if let Ok(entry) = entry {
-                                        let dir = entry.path();
-                                        if dir.is_dir() {
-                                            project_dirs.insert(dir);
-                                        }
-                                    }
-                                }
-                            }
+    if let Some(obj) = global_config.as_object()
+        && let Some(bases_val) = obj.get("search_bases")
+        && let Some(arr) = bases_val.as_array()
+    {
+        for v in arr {
+            if let Some(s) = v.as_string() {
+                let base_path = PathBuf::from(s);
+                if base_path.exists()
+                    && let Ok(entries) = base_path.read_dir()
+                {
+                    for entry in entries.flatten() {
+                        let dir = entry.path();
+                        if dir.is_dir() {
+                            project_dirs.insert(dir);
                         }
                     }
                 }
@@ -209,46 +207,50 @@ fn run_update(global_config_file: &Path) -> Result<(), nemesis::NemesisError> {
         if nomos_json_path.exists() {
             let mut nomos_json_val = mawu::read::json(&nomos_json_path)?;
             if let Some(obj) = nomos_json_val.as_object_mut() {
-                obj.insert("version".to_string(), athena::XffValue::Number(athena::Number::from(1)));
+                obj.insert(
+                    "version".to_string(),
+                    athena::XffValue::Number(athena::Number::from(1)),
+                );
 
-                if let Some(task_files) = obj.get_mut("task_files") {
-                    if let Some(arr) = task_files.as_array_mut() {
-                        for i in 0..arr.len() {
-                            if let Some(file_str_val) = arr.get_mut(i) {
-                                if let Some(file_str) = file_str_val.as_string() {
-                                    let abs_path = dir.join(file_str);
-                                    for (old_p, new_p) in &all_migrated_files {
-                                        if &abs_path == old_p {
-                                            if let Ok(rel_path) = new_p.strip_prefix(&dir) {
-                                                *file_str_val = athena::XffValue::from(rel_path.to_string_lossy().to_string());
-                                            }
-                                        }
-                                    }
+                if let Some(task_files) = obj.get_mut("task_files")
+                    && let Some(arr) = task_files.as_array_mut()
+                {
+                    for i in 0..arr.len() {
+                        if let Some(file_str_val) = arr.get_mut(i)
+                            && let Some(file_str) = file_str_val.as_string()
+                        {
+                            let abs_path = dir.join(file_str);
+                            for (old_p, new_p) in &all_migrated_files {
+                                if &abs_path == old_p
+                                    && let Ok(rel_path) = new_p.strip_prefix(&dir)
+                                {
+                                    *file_str_val = athena::XffValue::from(
+                                        rel_path.to_string_lossy().to_string(),
+                                    );
                                 }
                             }
                         }
                     }
                 }
                 mawu::write(&nomos_json_path, nomos_json_val)?;
-                println!("Updated project configuration version in {:?}", nomos_json_path);
+                println!("Updated project configuration version in {nomos_json_path:?}");
             }
         }
     }
 
     // Update global config config.json files list if it lists any migrated files
     let mut global_config_modified = false;
-    if let Some(obj) = global_config.as_object_mut() {
-        if let Some(files_val) = obj.get_mut("files") {
-            if let Some(files_obj) = files_val.as_object_mut() {
-                for (_proj_name, file_val) in files_obj.iter_mut() {
-                    if let Some(file_str) = file_val.as_string() {
-                        let old_path = PathBuf::from(file_str);
-                        for (old_p, new_p) in &all_migrated_files {
-                            if &old_path == old_p {
-                                *file_val = athena::XffValue::from(new_p.to_string_lossy().to_string());
-                                global_config_modified = true;
-                            }
-                        }
+    if let Some(obj) = global_config.as_object_mut()
+        && let Some(files_val) = obj.get_mut("files")
+        && let Some(files_obj) = files_val.as_object_mut()
+    {
+        for (_proj_name, file_val) in files_obj.iter_mut() {
+            if let Some(file_str) = file_val.as_string() {
+                let old_path = PathBuf::from(file_str);
+                for (old_p, new_p) in &all_migrated_files {
+                    if &old_path == old_p {
+                        *file_val = athena::XffValue::from(new_p.to_string_lossy().to_string());
+                        global_config_modified = true;
                     }
                 }
             }
@@ -294,7 +296,7 @@ mod tests {
         assert_eq!(convert_priority('X'), '9');
         assert_eq!(convert_priority('Y'), '9');
         assert_eq!(convert_priority('Z'), '9');
-        
+
         // Lowercase
         assert_eq!(convert_priority('a'), '1');
         assert_eq!(convert_priority('z'), '9');
@@ -305,4 +307,3 @@ mod tests {
         assert_eq!(convert_priority('?'), '?');
     }
 }
-

@@ -155,7 +155,9 @@ pub fn sort_tasks(all_project_tasks: BTreeMap<String, Tasks>) -> NomosResult<Tas
     let mut sorted_tasks: Vec<Task> = Vec::with_capacity(sorted.len());
     for task_name in sorted {
         if let Some(task) = flat_tasks.get(task_name) {
-            if task.parents_amount > 0 && (task.status == TaskStatus::Done || task.status == TaskStatus::Cut) {
+            if task.parents_amount > 0
+                && (task.status == TaskStatus::Done || task.status == TaskStatus::Cut)
+            {
                 continue;
             }
             sorted_tasks.push(task.clone());
@@ -505,7 +507,7 @@ mod tests {
     #[test]
     fn test_subtask_filtering_done_and_cut() {
         let mut tasks = Tasks::new();
-        
+
         let subtask_a = Task {
             parents_amount: 1,
             status: TaskStatus::Done,

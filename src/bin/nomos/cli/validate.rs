@@ -23,12 +23,10 @@ impl<'c> CliCommand<'c> for Validate {
         "validate".to_string()
     }
     fn short_about(&self) -> String {
-        format!("Validate all files and general structure.")
+        "Validate all files and general structure.".to_string()
     }
     fn long_about(&self) -> String {
-        format!(
-            "Validation Tool\nUseful to run after setting up Nomos to make sure the global configuration file, all project specific configuration files as well as all files pointed to by them, are valid, present and can be parsed."
-        )
+        "Validation Tool\nUseful to run after setting up Nomos to make sure the global configuration file, all project specific configuration files as well as all files pointed to by them, are valid, present and can be parsed.".to_string()
     }
     fn flags(&self) -> &Vec<eshu::CliFlag> {
         &self.flags

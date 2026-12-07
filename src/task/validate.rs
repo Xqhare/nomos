@@ -85,8 +85,8 @@ fn is_resolved(task: &Task) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
     use crate::parser::parse_string;
+    use std::path::Path;
 
     #[test]
     fn test_validate_done_task_with_unresolved_subtasks() {
@@ -122,8 +122,11 @@ mod tests {
 - [C] Parent Task :: 2026-07-12 2026-07-12
     - [ ] Open Subtask
 ";
-        let res_invalid = parse_string(content_invalid, Path::new("test.md"), Some("proj".to_string()));
+        let res_invalid = parse_string(
+            content_invalid,
+            Path::new("test.md"),
+            Some("proj".to_string()),
+        );
         assert!(res_invalid.is_err());
     }
 }
-
