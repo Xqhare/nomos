@@ -470,7 +470,7 @@ mod tests {
 
         let comps_kind = get_completions(&nomos, "Buy milk +", 10, "my_proj");
         let items_kind = comps_kind.as_array().unwrap();
-        assert_eq!(items_kind.len(), 9);
+        assert_eq!(items_kind.len(), 11);
         let labels: Vec<&str> = items_kind
             .iter()
             .map(|item| {
